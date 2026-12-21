@@ -1,0 +1,61 @@
+{
+  "_note": "示範用的研究資料庫。網址是虛構的 example.com，只用來練習引用格式，不是真實來源。",
+  "sources": [
+    {
+      "id": "S1",
+      "title": "什麼是 AI 代理（Agent）",
+      "url": "https://example.com/harness/what-is-agent",
+      "summary": "AI 代理由模型、指令、工具與迴圈組成。模型負責想，工具負責去做事，指令規定它的角色與規矩。",
+      "keywords": ["代理", "agent", "ai 代理"]
+    },
+    {
+      "id": "S2",
+      "title": "工具呼叫（Tool calling）",
+      "url": "https://example.com/harness/tool-calling",
+      "summary": "模型可以提出要呼叫哪個工具、帶什麼參數。實際執行的是程式，程式再把結果交回給模型。",
+      "keywords": ["工具", "tool", "呼叫", "工具呼叫"]
+    },
+    {
+      "id": "S3",
+      "title": "代理迴圈（Agent loop）",
+      "url": "https://example.com/harness/agent-loop",
+      "summary": "代理迴圈是想、做、看結果、再想的循環。每一輪模型決定要不要用工具，直到它覺得答案已經足夠。",
+      "keywords": ["迴圈", "agent loop", "代理迴圈", "循環"]
+    },
+    {
+      "id": "S4",
+      "title": "子代理與委派",
+      "url": "https://example.com/harness/subagents",
+      "summary": "主代理可以把一小塊工作交給子代理，子代理各自完成後把結果交回，再由主代理整合成最終答案。",
+      "keywords": ["子代理", "subagent", "委派", "主代理", "分派"]
+    },
+    {
+      "id": "S5",
+      "title": "Agent-to-Agent（A2A）協定",
+      "url": "https://example.com/harness/a2a",
+      "summary": "A2A 是讓代理之間傳送任務、接收結果的共同規則。代理即使分開部署在不同服務上，也能用同一種格式溝通。",
+      "keywords": ["a2a", "agent-to-agent", "協定", "服務", "跨服務", "protocol"]
+    },
+    {
+      "id": "S6",
+      "title": "工作流程、分支與人工審批",
+      "url": "https://example.com/harness/workflow",
+      "summary": "工作流程先把步驟與順序排好。流程中可以有條件分支、存檔點（checkpoint），以及需要真人同意才能繼續的人工審批。",
+      "keywords": ["工作流程", "workflow", "分支", "審批", "checkpoint", "存檔點"]
+    },
+    {
+      "id": "S7",
+      "title": "迴圈的停止條件與迭代上限",
+      "url": "https://example.com/harness/loop-guards",
+      "summary": "迴圈一定要有停止條件，例如證據已足夠；也要有迭代上限，避免無限循環；還要有失敗處理，查不到時誠實收尾。",
+      "keywords": ["停止條件", "迭代上限", "無限", "失敗處理", "迴圈", "loop"]
+    },
+    {
+      "id": "S8",
+      "title": "追蹤（Tracing）",
+      "url": "https://example.com/harness/tracing",
+      "summary": "追蹤會記錄代理每一步的輸入、輸出與工具呼叫，讓人可以回放整個過程，找出哪一步出錯。",
+      "keywords": ["tracing", "追蹤", "紀錄", "觀察", "除錯"]
+    }
+  ]
+}
