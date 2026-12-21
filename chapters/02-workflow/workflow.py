@@ -1,4 +1,4 @@
-"""第 4 章：用 LangGraph 把蒐集、查證、撰寫排成明確的流程。
+"""第 2 章：用 LangGraph 把蒐集、查證、撰寫排成明確的流程。
 
 流程（有條件分支、存檔點與人工審批）：
 
@@ -6,7 +6,7 @@
                        └有→ 撰寫 → 人工審批 → 結束
 
 執行方式（需要 ANTHROPIC_API_KEY）：
-    uv run python chapters/04-workflow/workflow.py "A2A 怎麼讓服務之間合作？"
+    uv run python chapters/02-workflow/workflow.py "A2A 怎麼讓服務之間合作？"
 """
 
 import sys

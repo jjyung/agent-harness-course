@@ -5,7 +5,7 @@ from research_case.sources import load_sources
 from tests.fakes import ScriptedChatModel, call
 from tests.loader import load_chapter
 
-subagents = load_chapter("chapters/02-subagents/subagents.py", "ch02_subagents")
+subagents = load_chapter("chapters/03-subagents/subagents.py", "ch03_subagents")
 KNOWN_URLS = {source["url"] for source in load_sources()}
 
 

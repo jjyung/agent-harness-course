@@ -1,7 +1,7 @@
-"""第 3 章：主代理透過 A2A 把查證工作送到遠端的查證服務。
+"""第 4 章：主代理透過 A2A 把查證工作送到遠端的查證服務。
 
 執行方式（需要 ANTHROPIC_API_KEY，而且 verifier_service.py 已經在執行）：
-    uv run python chapters/03-agent-to-agent/remote_main.py "A2A 能讓不同服務的代理互相合作嗎？"
+    uv run python chapters/04-agent-to-agent/remote_main.py "A2A 能讓不同服務的代理互相合作嗎？"
 """
 
 import asyncio

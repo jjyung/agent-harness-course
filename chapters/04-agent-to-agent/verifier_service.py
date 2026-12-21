@@ -1,9 +1,9 @@
-"""第 3 章：把查證子代理包成獨立的 A2A 服務。
+"""第 4 章：把查證子代理包成獨立的 A2A 服務。
 
 這個服務和主代理分開執行，主代理只能透過 A2A 協定傳任務、收結果。
 
 先啟動服務（需要 ANTHROPIC_API_KEY），它會在 http://127.0.0.1:8001 聽候任務：
-    uv run python chapters/03-agent-to-agent/verifier_service.py
+    uv run python chapters/04-agent-to-agent/verifier_service.py
 """
 
 import uvicorn

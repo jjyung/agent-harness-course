@@ -1,10 +1,10 @@
-# 第 3 章：Agent-to-Agent（A2A）
+# 第 4 章：Agent-to-Agent（A2A）
 
 > 同事搬到別棟大樓後，大家要用同一套「公文格式」來往。
 
 ## ELI5：用大白話先懂
 
-第 2 章的查證子代理跟主代理在同一個程式裡。這一章，我們把它變成**獨立的服務**：有自己的網址，可以單獨啟動，也能讓別的團隊使用。
+第 3 章的查證子代理跟主代理在同一個程式裡。這一章，我們把它變成**獨立的服務**：有自己的網址，可以單獨啟動，也能讓別的團隊使用。
 
 搬走以後，主管要怎麼交任務、同事要怎麼交回結果？答案是 **A2A（Agent-to-Agent）協定**：一套讓代理之間傳任務、收結果的共同規則。
 
@@ -32,16 +32,16 @@
 
 ```bash
 # 終端機 1：啟動查證服務（聽候 http://127.0.0.1:8001）
-uv run python chapters/03-agent-to-agent/verifier_service.py
+uv run python chapters/04-agent-to-agent/verifier_service.py
 
 # 終端機 2：執行主代理（需要 ANTHROPIC_API_KEY）
-uv run python chapters/03-agent-to-agent/remote_main.py "A2A 能讓不同服務的代理互相合作嗎？"
+uv run python chapters/04-agent-to-agent/remote_main.py "A2A 能讓不同服務的代理互相合作嗎？"
 ```
 
 離線測試（不需要 API Key，測試會在背景啟動真正的 HTTP 服務）：
 
 ```bash
-uv run pytest tests/test_ch03_a2a.py -v
+uv run pytest tests/test_ch04_a2a.py -v
 ```
 
 ## 讀完會懂
@@ -50,4 +50,4 @@ uv run pytest tests/test_ch03_a2a.py -v
 - Agent Card 是服務的名片，別人可以先讀它，知道服務能做什麼。
 - 任務與成果怎麼在兩邊來回傳。
 
-[完整教材](lesson.md) · [上一章](../02-subagents/README.md) · [下一章](../04-workflow/README.md)
+[完整教材](lesson.md) · [上一章](../03-subagents/README.md) · 下一章：Managed Agents

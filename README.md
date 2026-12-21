@@ -9,13 +9,13 @@
 | 章節 | 實作 |
 | --- | --- |
 | [1. 單一 Agent](chapters/01-single-agent/README.md) | 設定指令、定義搜尋工具、呼叫工具，並產生附來源的結構化回答。透過 tracing 觀察模型和工具之間的 agent loop。 |
-| [2. Subagents](chapters/02-subagents/README.md) | 由主代理把查證委派給同一應用程式內的子代理，再整合結果。 |
-| [3. Agent-to-Agent（A2A）](chapters/03-agent-to-agent/README.md) | 將查證代理拆成獨立服務，透過 A2A 傳送任務並接收結果。 |
-| [4. Workflow](chapters/04-workflow/README.md) | 將蒐集、查證與撰寫編排成明確流程，加入條件分支、checkpoint 與人工審批。 |
-| [5. Workflow Loop](chapters/05-workflow-loop/README.md) | 證據不足時回到蒐集步驟，加入停止條件、迭代上限與失敗處理。 |
+| [2. Workflow](chapters/02-workflow/README.md) | 將蒐集、查證與撰寫編排成明確流程，加入條件分支、checkpoint 與人工審批；證據不足時回到蒐集步驟，並以停止條件、迭代上限與失敗處理收尾。 |
+| [3. Subagents](chapters/03-subagents/README.md) | 由主代理把查證委派給同一應用程式內的子代理，再整合結果。 |
+| [4. Agent-to-Agent（A2A）](chapters/04-agent-to-agent/README.md) | 將查證代理拆成獨立服務，透過 A2A 傳送任務並接收結果。 |
+| 5. Managed Agents | |
 
 ## 實作框架
 
 以 Python 的 LangChain 為主要範例，使用 LangGraph 實作具備狀態、分支與迴圈的工作流程。部分章節規劃以 OpenAI Agents SDK 和 Google ADK 對照同一項能力。
 
-> 五章的教材、可執行範例與離線測試已完成。環境設定請見 [SETUP.md](SETUP.md)，每章的教材見各章資料夾的 `lesson.md`。
+> 前四章的教材、可執行範例與離線測試已完成。環境設定請見 [SETUP.md](SETUP.md)，每章的教材見各章資料夾的 `lesson.md`。

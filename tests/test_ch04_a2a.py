@@ -11,8 +11,8 @@ from research_case.schemas import ResearchAnswer
 from tests.fakes import ScriptedChatModel, call
 from tests.loader import load_chapter
 
-verifier_service = load_chapter("chapters/03-agent-to-agent/verifier_service.py", "ch03_verifier_service")
-remote_main = load_chapter("chapters/03-agent-to-agent/remote_main.py", "ch03_remote_main")
+verifier_service = load_chapter("chapters/04-agent-to-agent/verifier_service.py", "ch04_verifier_service")
+remote_main = load_chapter("chapters/04-agent-to-agent/remote_main.py", "ch04_remote_main")
 
 
 def free_port() -> int:

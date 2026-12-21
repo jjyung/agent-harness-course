@@ -1,10 +1,10 @@
-"""第 2 章：主代理把查證工作委派給子代理。
+"""第 3 章：主代理把查證工作委派給子代理。
 
 主代理負責拆問題、寫回答；每個主張交給「查證子代理」去查。
 子代理有自己的指令與工具，查完把結構化的結果交回主代理。
 
 執行方式（需要 ANTHROPIC_API_KEY）：
-    uv run python chapters/02-subagents/subagents.py "A2A 能讓不同服務的代理互相合作嗎？"
+    uv run python chapters/03-subagents/subagents.py "A2A 能讓不同服務的代理互相合作嗎？"
 """
 
 import sys

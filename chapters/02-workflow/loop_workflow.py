@@ -1,4 +1,4 @@
-"""第 5 章：證據不足時回頭再查，並設好停止條件、迭代上限與失敗處理。
+"""第 2 章（迴圈部分）：證據不足時回頭再查，並設好停止條件、迭代上限與失敗處理。
 
 流程：
 
@@ -8,7 +8,7 @@
                     └─不夠，已到上限或沒有新進展→ 證據不足（誠實收尾）→ 結束
 
 執行方式（需要 ANTHROPIC_API_KEY）：
-    uv run python chapters/05-workflow-loop/loop_workflow.py "代理迴圈怎麼運作？"
+    uv run python chapters/02-workflow/loop_workflow.py "代理迴圈怎麼運作？"
 """
 
 import sys

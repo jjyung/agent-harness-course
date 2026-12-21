@@ -45,4 +45,4 @@ uv run pytest tests/test_ch01_single_agent.py -v                      # 不需�
 - 為什麼答案要附出處，才能查證。
 - 怎麼看見代理「想 → 做」的過程。
 
-[完整教材](lesson.md) · [下一章：Subagents](../02-subagents/README.md)
+[完整教材](lesson.md) · [下一章：Workflow](../02-workflow/README.md)

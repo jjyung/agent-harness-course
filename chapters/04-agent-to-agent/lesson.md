@@ -1,12 +1,12 @@
-# 第 3 章：Agent-to-Agent（A2A）（教材）
+# 第 4 章：Agent-to-Agent（A2A）（教材）
 
 > 目標：把查證子代理搬到獨立的服務，讓主代理透過 A2A 協定送任務、收結果。
 
-開始前請先完成 [環境準備](../../SETUP.md)。本章延續第 2 章的查證子代理。
+開始前請先完成 [環境準備](../../SETUP.md)。本章延續第 3 章的查證子代理。
 
 ## 從同一間辦公室，到不同的大樓
 
-第 2 章，子代理跟主代理在同一個程式裡。這一章，我們把它變成一個獨立運作的**服務**：它有自己的網址，可以單獨啟動，也能讓別的團隊使用。
+第 3 章，子代理跟主代理在同一個程式裡。這一章，我們把它變成一個獨立運作的**服務**：它有自己的網址，可以單獨啟動，也能讓別的團隊使用。
 
 這樣一來，主代理跟它溝通就需要一套大家都懂的規則，這套規則就是 **A2A（Agent-to-Agent）協定**。
 
@@ -90,7 +90,7 @@ async def verify_claim(claim: str) -> str:
 終端機 1：啟動查證服務
 
 ```bash
-uv run python chapters/03-agent-to-agent/verifier_service.py
+uv run python chapters/04-agent-to-agent/verifier_service.py
 ```
 
 它會在 `http://127.0.0.1:8001` 聽候任務。想確認它在運作，可以另開一個終端機執行上面的 `curl`。
@@ -98,13 +98,13 @@ uv run python chapters/03-agent-to-agent/verifier_service.py
 終端機 2：執行主代理
 
 ```bash
-uv run python chapters/03-agent-to-agent/remote_main.py "A2A 能讓不同服務的代理互相合作嗎？"
+uv run python chapters/04-agent-to-agent/remote_main.py "A2A 能讓不同服務的代理互相合作嗎？"
 ```
 
 ## 離線測試（不需要 API Key）
 
 ```bash
-uv run pytest tests/test_ch03_a2a.py -v
+uv run pytest tests/test_ch04_a2a.py -v
 ```
 
 這個測試會在背景真的啟動一個 HTTP 服務，再用客戶端去呼叫它。所以「跨服務」的部分是實際執行的，不是模擬。

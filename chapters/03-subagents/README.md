@@ -1,4 +1,4 @@
-# 第 2 章：Subagents（子代理）
+# 第 3 章：Subagents（子代理）
 
 > 一位助理忙不過來時，請同事分頭查，最後由主管整合。
 
@@ -28,13 +28,13 @@
 | `subagents.py` | 主代理與 `verify_claim` 工具 |
 | `lesson.md` | 完整教材 |
 
-查證子代理本身在 `research_case/verifier.py`，第 3 章也會用到它。
+查證子代理本身在 `research_case/verifier.py`，第 4 章也會用到它。
 
 ## 怎麼跑
 
 ```bash
-uv run python chapters/02-subagents/subagents.py "A2A 能讓不同服務的代理互相合作嗎？"   # 需要 ANTHROPIC_API_KEY
-uv run pytest tests/test_ch02_subagents.py -v                                            # 不需要 API Key
+uv run python chapters/03-subagents/subagents.py "A2A 能讓不同服務的代理互相合作嗎？"   # 需要 ANTHROPIC_API_KEY
+uv run pytest tests/test_ch03_subagents.py -v                                            # 不需要 API Key
 ```
 
 ## 讀完會懂
@@ -45,4 +45,4 @@ uv run pytest tests/test_ch02_subagents.py -v                                   
 
 注意：子代理和主代理還在同一個程式裡，下一章會把它搬到獨立的服務。
 
-[完整教材](lesson.md) · [上一章](../01-single-agent/README.md) · [下一章](../03-agent-to-agent/README.md)
+[完整教材](lesson.md) · [上一章](../02-workflow/README.md) · [下一章](../04-agent-to-agent/README.md)

@@ -1,4 +1,4 @@
-# 第 2 章：Subagents（子代理）（教材）
+# 第 3 章：Subagents（子代理）（教材）
 
 > 目標：讓主代理把每個查證工作交給子代理，自己負責拆問題與寫回答。
 
@@ -15,7 +15,7 @@
 | 角色 | 工作 | 程式位置 |
 | --- | --- | --- |
 | 查證子代理 | 拿一個主張去查，回報成立、不成立或證據不足 | `research_case/verifier.py` |
-| 主代理 | 拆問題、把主張交給子代理、整合結果、寫回答 | `chapters/02-subagents/subagents.py` |
+| 主代理 | 拆問題、把主張交給子代理、整合結果、寫回答 | `chapters/03-subagents/subagents.py` |
 
 ## 走讀一：子代理的交卷格式
 
@@ -60,7 +60,7 @@ MAIN_PROMPT = """你是研究主管。
 ## 動手跑
 
 ```bash
-uv run python chapters/02-subagents/subagents.py "A2A 能讓不同服務的代理互相合作嗎？"
+uv run python chapters/03-subagents/subagents.py "A2A 能讓不同服務的代理互相合作嗎？"
 ```
 
 通常會看到主代理拆出的主張、每個子代理的判定，以及最後的回答。實際內容會因模型而略有不同。
@@ -68,7 +68,7 @@ uv run python chapters/02-subagents/subagents.py "A2A 能讓不同服務的代�
 ## 離線測試（不需要 API Key）
 
 ```bash
-uv run pytest tests/test_ch02_subagents.py -v
+uv run pytest tests/test_ch03_subagents.py -v
 ```
 
 測試裡的假模型依序扮演四個角色：
@@ -83,7 +83,7 @@ uv run pytest tests/test_ch02_subagents.py -v
 ## 常見問題
 
 - **子代理可以用不同的模型嗎？** 可以。`ask(question, model=..., verifier_model=...)` 可以分開指定。
-- **為什麼子代理要回傳結構化資料？** 固定欄位方便主代理判斷，也方便之後把子代理搬到別的服務（第 3 章）。
+- **為什麼子代理要回傳結構化資料？** 固定欄位方便主代理判斷，也方便之後把子代理搬到別的服務（第 4 章）。
 
 ## 練習
 
