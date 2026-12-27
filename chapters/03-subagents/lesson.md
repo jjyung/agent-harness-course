@@ -1,8 +1,14 @@
 # 第 3 章：Subagents（子代理）（教材）
 
-> 目標：讓主代理把每個查證工作交給子代理，自己負責拆問題與寫回答。
+> 目標：讓主代理把每個查證工作交給子代理，自己負責拆問題與寫回答；並在終端機看見「主張 → 判定 → 回答」的過程。
 
 開始前請先完成 [環境準備](../../SETUP.md)。本章延續第 1 章的程式與資料庫。
+
+本章的程式放在 [`code/`](code/)。所有指令都在本章的 `code/` 目錄下執行。先從專案根目錄進入：
+
+```bash
+cd chapters/03-subagents/code
+```
 
 ## 為什麼需要子代理
 
@@ -12,79 +18,75 @@
 
 ## 本章的兩個角色
 
-| 角色 | 工作 | 程式位置 |
+| 角色 | 工作 | 在哪裡找 |
 | --- | --- | --- |
-| 查證子代理 | 拿一個主張去查，回報成立、不成立或證據不足 | `research_case/verifier.py` |
-| 主代理 | 拆問題、把主張交給子代理、整合結果、寫回答 | `chapters/03-subagents/subagents.py` |
+| 查證子代理 | 拿一個主張去查，回報成立、不成立或證據不足 | [`research_case/verifier.py`](../../research_case/verifier.py) |
+| 主代理 | 拆問題、把主張交給子代理、整合結果、寫回答 | [`subagents.py`](code/subagents.py) |
 
-## 走讀一：子代理的交卷格式
+## 讀程式：子代理怎麼交卷，主代理怎麼使用它
 
-```python
-class Verification(BaseModel):
-    claim: str = Field(description="被查證的主張")
-    verdict: Literal["成立", "不成立", "證據不足"] = Field(description="查證結論")
-    source_ids: list[str] = Field(description="支持結論的來源編號")
-    reason: str = Field(description="一兩句話說明理由")
-```
-
-子代理交回的不是一段自由文字，而是固定欄位：結論、來源編號、理由。主代理才能可靠地判斷。
-
-子代理本身和第 1 章的代理一樣，只是指令與回答格式不同。`VERIFIER_PROMPT` 規定它只根據搜尋結果判斷，不憑記憶。
-
-## 走讀二：把子代理包成一個工具
-
-```python
-@tool
-def verify_claim(claim: str) -> str:
-    """把一個主張交給查證子代理，回傳它的結論、來源編號與理由。"""
-    result = verifier.invoke({"messages": [{"role": "user", "content": claim}]})
-    return result["structured_response"].model_dump_json()
-```
-
-這段是本章的關鍵：主代理看到的只是一個叫 `verify_claim` 的工具，它不知道工具裡面又跑了一個代理。
-
-白話來說，請同事幫忙，跟使用一支搜尋筆沒有兩樣。差別只是這支「筆」背後有一位會思考的人（代理）。
-
-## 走讀三：主代理的規矩
-
-```python
-MAIN_PROMPT = """你是研究主管。
-1. 把問題拆成幾個需要查證的主張。
-2. 每個主張都用 verify_claim 交給查證人員，不要自己去查。
-3. 收齊結果後，只根據「成立」的主張寫回答，並附上來源。
-4. 證據不足的主張，要在回答裡誠實說明。"""
-```
-
-第 2 點就是「委派」：每個主張都交出去，主代理不自己查。
+1. **子代理的交卷格式**：打開 `research_case/verifier.py`，看 `Verification`。
+   - 子代理交回的不是一段自由文字，而是固定欄位：被查證的主張、結論（成立、不成立或證據不足）、支持結論的來源編號、一兩句話的理由。主代理才能可靠地判斷。
+   - 子代理本身和第 1 章的代理一樣，只是指令與回答格式不同。`VERIFIER_PROMPT` 規定它只根據搜尋結果判斷，不憑記憶。
+2. **把子代理包成一個工具**：打開 `subagents.py`，看 `build_main_agent` 裡的 `verify_claim`。
+   - 這是本章的關鍵：主代理看到的只是一個叫 `verify_claim` 的工具，它不知道工具裡面又跑了一個代理。
+   - 白話來說，請同事幫忙，跟使用一支搜尋筆沒有兩樣。差別只是這支「筆」背後有一位會思考的人（代理）。
+3. **主代理的規矩**：看 `MAIN_PROMPT`。
+   - 第 2 點就是「委派」：每個主張都交出去，主代理不自己查。
+4. **印出過程**：看 `ask` 的 `show` 參數。
+   - `ask(..., show=True)` 會在回答之前，印出主代理的每一步：它送出的主張、子代理交回的判定，以及最後的交卷。
 
 ## 動手跑
 
-```bash
-uv run python chapters/03-subagents/subagents.py "A2A 能讓不同服務的代理互相合作嗎？"
-```
-
-通常會看到主代理拆出的主張、每個子代理的判定，以及最後的回答。實際內容會因模型而略有不同。
-
-## 離線測試（不需要 API Key）
+在本章的 `code/` 目錄下執行（需要 `.env` 裡的金鑰）：
 
 ```bash
-uv run pytest tests/test_ch03_subagents.py -v
+uv run python subagents.py "A2A 能讓不同服務的代理互相合作嗎？"
 ```
 
-測試裡的假模型依序扮演四個角色：
+終端機會依序印出步驟，大致像這樣：
 
-1. 主代理：呼叫 `verify_claim`
-2. 子代理：呼叫 `search_sources`
-3. 子代理：交出 `Verification`
-4. 主代理：交出 `ResearchAnswer`
+```text
+【1】你問：A2A 能讓不同服務的代理互相合作嗎？
+【2】模型決定呼叫工具：verify_claim(claim="A2A 能讓不同服務的代理互相傳任務")
+【3】工具回傳：{"claim":"...","verdict":"成立","source_ids":["S5"],"reason":"..."}
+【4】模型交卷：ResearchAnswer（結構化答案）
 
-測試還會檢查：子代理的結論「成立」，確實出現在主代理收到的工具結果裡。
+最後答案：
+{ "answer": "...", "citations": [ ... ] }
+```
+
+對照本章的兩個角色：
+
+- 【2】是主代理把問題拆成一個主張，交給子代理（`verify_claim`）。
+- 【3】是子代理的判定。在這一章，「工具回傳」就是子代理交回的 `Verification`。
+- 【4】是主代理整合後交卷。
+
+主張的文字、判定和來源會因模型而不同。主代理有時會拆成好幾個主張，每個主張都會出現一組「呼叫 → 判定」。
+
+## 連線測試（會呼叫真的模型）
+
+到本章的 `code/` 目錄下執行：
+
+```bash
+uv run pytest test_ch03_subagents.py -v
+```
+
+這個測試會真的呼叫主代理和查證子代理，需要 `.env` 裡的金鑰。它檢查兩件事：
+
+1. 主代理有把主張交給 `verify_claim` 查證，而不是自己去查。
+2. 子代理交回的是結構化判定（「成立」、「不成立」或「證據不足」其中之一），主代理拿到的工具結果就是這份判定。
+
+模型每次拆出的主張和措辭都可能不同，所以測試只檢查這些規則。
 
 ## 常見問題
 
-- **子代理可以用不同的模型嗎？** 可以。`ask(question, model=..., verifier_model=...)` 可以分開指定。
+- **子代理可以用不同的模型嗎？** 目前主代理和子代理用的是同一個 `MODEL`（在 `research_case/config.py`，可以用 `.env` 的 `RESEARCH_MODEL` 換掉）。想分開指定，就把 `build_verifier_agent` 裡的 `model=MODEL` 換成另一個 `provider:model` 字串。
 - **為什麼子代理要回傳結構化資料？** 固定欄位方便主代理判斷，也方便之後把子代理搬到別的服務（第 4 章）。
+- **終端機沒有出現【2】【3】的步驟？** 確認你執行的是 `subagents.py`，而且在本章的 `code/` 目錄下執行。
+- **出現 `authentication failed` 之類的錯誤？** 到專案根目錄的 `.env` 確認金鑰已經填好（見 SETUP.md 第 3 節）。
 
 ## 練習
 
-1. 在 `Verification` 加上必填欄位 `confidence`（信心程度，1 到 5 分）。跑一次測試，觀察哪裡會失敗，然後想想該怎麼修。
+1. 在 `Verification` 加上必填欄位 `confidence`（信心程度，1 到 5 分），然後到本章的 `code/` 目錄下跑一次 `uv run python subagents.py "A2A 能讓不同服務的代理互相合作嗎？"`，看子代理交回的判定裡有沒有 `confidence`。
+   - 參考答案：模型每次的表現不一樣。如果子代理照新欄位交卷，判定裡就會有 `confidence`。如果它漏掉這個欄位，LangChain 通常會把格式錯誤告訴模型，請它重交。改完之後，再跑一次 `uv run pytest test_ch03_subagents.py -v`，確認測試還能通過。

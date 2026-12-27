@@ -2,8 +2,9 @@
 
 這個服務和主代理分開執行，主代理只能透過 A2A 協定傳任務、收結果。
 
-先啟動服務（需要 ANTHROPIC_API_KEY），它會在 http://127.0.0.1:8001 聽候任務：
-    uv run python chapters/04-agent-to-agent/verifier_service.py
+先啟動服務（在本章的 code/ 目錄下執行），它會在 http://127.0.0.1:8001 聽候任務：
+    uv run python verifier_service.py
+啟動服務本身不會呼叫模型；有任務進來、真的要查證時，才需要 ANTHROPIC_API_KEY。
 """
 
 import uvicorn
@@ -18,7 +19,6 @@ from a2a.utils import TransportProtocol
 from a2a.utils.constants import PROTOCOL_VERSION_CURRENT
 from starlette.applications import Starlette
 
-from research_case.config import model_name
 from research_case.verifier import build_verifier_agent
 
 SERVICE_URL = "http://127.0.0.1:8001"
@@ -46,7 +46,7 @@ class VerifierExecutor(AgentExecutor):
         await TaskUpdater(event_queue, task_id=context.task_id, context_id=context.context_id).cancel()
 
 
-def build_app(service_url: str = SERVICE_URL, verifier_model=None) -> Starlette:
+def build_app(service_url: str = SERVICE_URL) -> Starlette:
     card = a2a_pb2.AgentCard(
         name="查證服務",
         description="接收一個主張，回傳查證結果（結論、來源編號與理由）。",
@@ -70,7 +70,7 @@ def build_app(service_url: str = SERVICE_URL, verifier_model=None) -> Starlette:
             )
         ],
     )
-    executor = VerifierExecutor(build_verifier_agent(verifier_model or model_name()))
+    executor = VerifierExecutor(build_verifier_agent())
     handler = DefaultRequestHandler(agent_executor=executor, task_store=InMemoryTaskStore(), agent_card=card)
     routes = [*create_agent_card_routes(card), *create_jsonrpc_routes(handler, rpc_url="/")]
     return Starlette(routes=routes)

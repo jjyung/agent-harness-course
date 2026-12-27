@@ -7,8 +7,8 @@
                     ├─不夠，還有機會、而且有新進展→ 回到蒐集（放寬搜尋範圍）
                     └─不夠，已到上限或沒有新進展→ 證據不足（誠實收尾）→ 結束
 
-執行方式（需要 ANTHROPIC_API_KEY）：
-    uv run python chapters/02-workflow/loop_workflow.py "代理迴圈怎麼運作？"
+執行方式（在本章的 code/ 目錄下執行，需要 ANTHROPIC_API_KEY）：
+    uv run python loop_workflow.py "代理迴圈怎麼運作？"
 """
 
 import sys
@@ -19,7 +19,7 @@ from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.graph import END, START, StateGraph
 from langgraph.types import Command, interrupt
 
-from research_case.config import model_name
+from research_case.config import MODEL
 from research_case.sources import find_sources, format_sources
 
 SEARCH_WIDTH = [1, 3, 5]  # 第 1、2、3 輪最多拿幾筆來源，越往後越放寬
@@ -79,9 +79,8 @@ def human_approval(state: LoopState) -> dict:
     return {"status": "已發布" if decision == "approve" else "未通過審批"}
 
 
-def build_graph(model=None):
-    if model is None:
-        model = init_chat_model(model_name())
+def build_graph():
+    model = init_chat_model(MODEL)  # 寫草稿用的模型，和 create_agent 用的是同一個字串
     builder = StateGraph(LoopState)
     builder.add_node("collect", collect)
     builder.add_node("verify", verify)
@@ -97,13 +96,39 @@ def build_graph(model=None):
     return builder.compile(checkpointer=InMemorySaver())
 
 
+def describe(node: str, values: dict) -> str:
+    """把每個節點的結果翻成一行白話，印在終端機上。"""
+    if node == "collect":
+        return f"▶ 蒐集（第 {values['round']} 輪）：找到 {len(values['sources'])} 筆來源"
+    if node == "verify":
+        return "▶ 查證：證據夠了，進入撰寫" if values["enough"] else "▶ 查證：證據還不夠"
+    if node == "write":
+        return "▶ 撰寫：草稿完成"
+    if node == "give_up":
+        return "▶ 誠實收尾：證據不足，不硬寫答案"
+    return f"▶ 人工審批的結果：{values['status']}"  # human_approval
+
+
+def run(question: str, graph) -> dict:
+    """執行流程並印出每一步。遇到人工審批就暫停，等你輸入決定後再接著跑。"""
+    config = {"configurable": {"thread_id": "demo"}}
+    payload = {"question": question}
+    while True:
+        paused = None
+        for update in graph.stream(payload, config, stream_mode="updates"):
+            for node, values in update.items():
+                if node == "__interrupt__":
+                    paused = values[0].value
+                    print("⏸ 人工審批：流程暫停，等真人決定")
+                else:
+                    print(describe(node, values))
+        if paused is None:
+            return graph.get_state(config).values
+        print("草稿：\n" + paused["draft"])
+        payload = Command(resume=input("同意發布嗎？輸入 approve 或 reject：").strip())
+
+
 if __name__ == "__main__":
     question = " ".join(sys.argv[1:]) or "代理迴圈怎麼運作？"
-    graph = build_graph()
-    config = {"configurable": {"thread_id": "demo"}}
-    result = graph.invoke({"question": question}, config)
-    if "__interrupt__" in result:
-        print("草稿：\n" + result["__interrupt__"][0].value["draft"])
-        decision = input("同意發布嗎？輸入 approve 或 reject：").strip()
-        result = graph.invoke(Command(resume=decision), config)
-    print("狀態：", result["status"], f"（共查了 {result['round']} 輪）")
+    final = run(question, build_graph())
+    print("狀態：", final["status"], f"（共查了 {final['round']} 輪）")

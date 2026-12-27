@@ -20,29 +20,32 @@ flowchart TD
 ## 索引
 
 - [總覽](0-overview.md)：Agent = Model + Harness 的概念，以及本章怎麼組成
-- [完整教材](lesson.md)：先看懂四個零件、逐段走讀、動手跑、常見問題與練習
+- [01 Agents](01-agents.md)：LangChain 怎麼定義代理，核心零件與迴圈
+- [完整教材](lesson.md)：讀程式、到本章的 `code/` 動手跑、連線測試、常見問題與練習
 
 ## 本章做了什麼
 
 - 寫下指令（`SYSTEM_PROMPT`），規定助理的角色與規矩
 - 定義搜尋工具（`search_sources`），讓助理能查研究資料庫
 - 規定回答格式（`ResearchAnswer`）：白話回答加上來源列表
-- 可選：用 LangSmith 的追蹤紀錄（tracing），把助理每一步都記下來
+- 執行時印出每一步：你問了什麼、模型呼叫了哪個工具、什麼時候交卷
 
 ## 檔案
 
-| 檔案 | 說明 |
-| --- | --- |
-| `agent.py` | 把指令、工具與回答格式組成代理 |
-| `lesson.md` | 完整教材：逐段走讀、動手跑、常見問題、練習 |
-
-共用的資料庫與回答格式在 `research_case/`，測試在 `tests/`。
+| 檔案 | 在哪裡 | 說明 |
+| --- | --- | --- |
+| `lesson.md` | 這裡（本章資料夾） | 完整教材：讀程式、動手跑、常見問題、練習 |
+| `agent.py` | [`code/`](code/agent.py) | 把指令、工具與回答格式組成代理 |
+| `search_sources`、`ResearchAnswer` | [`research_case/`](../../research_case/) | 共用的資料庫、搜尋工具與回答格式 |
 
 ## 怎麼跑
 
+先到本章的 `code/` 目錄下，再執行：
+
 ```bash
-uv run python chapters/01-single-agent/agent.py "什麼是代理迴圈？"   # 需要 ANTHROPIC_API_KEY
-uv run pytest tests/test_ch01_single_agent.py -v                      # 不需要 API Key
+cd chapters/01-single-agent/code
+uv run python agent.py "什麼是代理迴圈？"   # 需要 .env 裡的金鑰
+uv run pytest test_ch01_single_agent.py -v              # 需要 .env 裡的金鑰，會呼叫模型
 ```
 
 ## 讀完會懂

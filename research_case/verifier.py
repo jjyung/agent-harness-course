@@ -6,6 +6,7 @@ from langchain.agents import create_agent
 from langchain.agents.structured_output import ToolStrategy
 from pydantic import BaseModel, Field
 
+from research_case.config import MODEL
 from research_case.sources import search_sources
 
 
@@ -22,9 +23,9 @@ VERIFIER_PROMPT = """你是查證人員。
 3. 找不到足夠證據時，verdict 填「證據不足」。"""
 
 
-def build_verifier_agent(model):
+def build_verifier_agent():
     return create_agent(
-        model=model,
+        model=MODEL,
         tools=[search_sources],
         system_prompt=VERIFIER_PROMPT,
         response_format=ToolStrategy(Verification),

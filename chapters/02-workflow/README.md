@@ -2,15 +2,19 @@
 
 > 把工作排成一張有分岔、有存檔點、有真人簽核的流程圖；證據不夠時，再用有煞車的迴圈回頭補查。
 
-## ELI5：用大白話先懂
+## 用大白話先懂
 
 第 1 章，代理自己決定下一步。這很靈活，但在正式工作裡，有些步驟必須照順序，有些地方必須有人同意。
 
 這一章用**流程圖**管理工作，就像食譜或生產線：先蒐集資料，有來源才撰寫，最後由真人審批。
 
-```text
-[蒐集] → 有來源嗎？ ─沒有→ 結束（請人工補充）
-              └有→ [撰寫] → [人工審批] → 結束
+```mermaid
+flowchart TD
+    A["蒐集"] --> B{"有來源嗎？"}
+    B -->|沒有| C["結束：請人工補充"]
+    B -->|有| D["撰寫"]
+    D --> E["人工審批"]
+    E --> F["結束"]
 ```
 
 流程圖上有三種關卡：
@@ -25,10 +29,12 @@
 - **迭代上限**：最多繞幾輪。
 - **失敗處理**：真的查不到時，誠實收尾。
 
-```text
-[蒐集] → [查證] → 證據夠了嗎？
-                    ├─ 是 → [撰寫] → 完成
-                    └─ 否 → 回到 [蒐集]（放寬範圍再找）
+```mermaid
+flowchart TD
+    A["蒐集"] --> B["查證"]
+    B --> C{"證據夠了嗎？"}
+    C -->|是| D["撰寫"]
+    C -->|否| A
 ```
 
 ## 本章做了什麼
@@ -36,22 +42,26 @@
 - 用 LangGraph 把流程定義成狀態、節點與邊
 - 由程式決定蒐集什麼，而不是交給模型決定
 - 用 `interrupt` 實作人工審批，用 `InMemorySaver` 實作存檔點
-- 用迴圈在證據不夠時回頭再找，並以停止條件、迭代上限與 `give_up` 收尾
+- 用迴圈在證據不夠時回頭再找，並以停止條件、迭代上限與失敗處理收尾
+- 執行時印出每一個節點的結果，讓你看見流程走到哪裡
 
 ## 檔案
 
-| 檔案 | 說明 |
-| --- | --- |
-| `workflow.py` | LangGraph 流程：蒐集、分支、撰寫、審批 |
-| `loop_workflow.py` | 有迴圈與煞車的 LangGraph 流程 |
-| `lesson.md` | 完整教材 |
+| 檔案 | 在哪裡 | 說明 |
+| --- | --- | --- |
+| `lesson.md` | 這裡（本章資料夾） | 完整教材 |
+| `workflow.py` | [`code/`](code/workflow.py) | LangGraph 流程：蒐集、分支、撰寫、審批 |
+| `loop_workflow.py` | [`code/`](code/loop_workflow.py) | 有迴圈與煞車的 LangGraph 流程 |
 
 ## 怎麼跑
 
+先到本章的 `code/` 目錄下，再執行：
+
 ```bash
-uv run python chapters/02-workflow/workflow.py "A2A 怎麼讓服務之間合作？"   # 需要 ANTHROPIC_API_KEY，會在審批處暫停
-uv run python chapters/02-workflow/loop_workflow.py "代理迴圈怎麼運作？"   # 需要 ANTHROPIC_API_KEY
-uv run pytest tests/test_ch02_workflow.py -v                                # 不需要 API Key
+cd chapters/02-workflow/code
+uv run python workflow.py "A2A 怎麼讓服務之間合作？"   # 需要 .env 裡的金鑰，會在審批處暫停
+uv run python loop_workflow.py "代理迴圈怎麼運作？"   # 需要 .env 裡的金鑰
+uv run pytest test_ch02_workflow.py -v                        # 需要 .env 裡的金鑰，會呼叫模型
 ```
 
 ## 讀完會懂

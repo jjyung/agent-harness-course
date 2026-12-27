@@ -1,7 +1,7 @@
 """第 4 章：主代理透過 A2A 把查證工作送到遠端的查證服務。
 
-執行方式（需要 ANTHROPIC_API_KEY，而且 verifier_service.py 已經在執行）：
-    uv run python chapters/04-agent-to-agent/remote_main.py "A2A 能讓不同服務的代理互相合作嗎？"
+執行方式（在本章的 code/ 目錄下執行，需要 ANTHROPIC_API_KEY，而且 verifier_service.py 已經在執行）：
+    uv run python remote_main.py "A2A 能讓不同服務的代理互相合作嗎？"
 """
 
 import asyncio
@@ -14,8 +14,9 @@ from langchain.agents import create_agent
 from langchain.agents.structured_output import ToolStrategy
 from langchain.tools import tool
 
-from research_case.config import model_name
+from research_case.config import MODEL
 from research_case.schemas import ResearchAnswer
+from research_case.steps import show_steps
 
 SERVICE_URL = "http://127.0.0.1:8001"
 
@@ -26,7 +27,7 @@ MAIN_PROMPT = """你是研究主管。
 4. 證據不足的主張，要在回答裡誠實說明。"""
 
 
-def build_main_agent(service_url: str = SERVICE_URL, model=None):
+def build_main_agent(service_url: str = SERVICE_URL):
     @tool
     async def verify_claim(claim: str) -> str:
         """把一個主張透過 A2A 送到遠端的查證服務，回傳它的查證結果。"""
@@ -42,19 +43,23 @@ def build_main_agent(service_url: str = SERVICE_URL, model=None):
         return "\n".join(texts) or "查證服務沒有回傳文字結果。"
 
     return create_agent(
-        model=model or model_name(),
+        model=MODEL,
         tools=[verify_claim],
         system_prompt=MAIN_PROMPT,
         response_format=ToolStrategy(ResearchAnswer),
     )
 
 
-async def ask(question: str, service_url: str = SERVICE_URL, model=None) -> ResearchAnswer:
-    agent = build_main_agent(service_url, model)
+async def ask(question: str, service_url: str = SERVICE_URL, show: bool = False) -> ResearchAnswer:
+    agent = build_main_agent(service_url)
     result = await agent.ainvoke({"messages": [{"role": "user", "content": question}]})
+    if show:
+        show_steps(result["messages"])  # 印出主代理送出的主張，以及查證服務傳回的結果
     return result["structured_response"]
 
 
 if __name__ == "__main__":
     question = " ".join(sys.argv[1:]) or "A2A 能讓不同服務的代理互相合作嗎？"
-    print(asyncio.run(ask(question)).model_dump_json(indent=2))
+    answer = asyncio.run(ask(question, show=True))
+    print("\n最後答案：")
+    print(answer.model_dump_json(indent=2))

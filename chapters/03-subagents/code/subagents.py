@@ -3,8 +3,8 @@
 主代理負責拆問題、寫回答；每個主張交給「查證子代理」去查。
 子代理有自己的指令與工具，查完把結構化的結果交回主代理。
 
-執行方式（需要 ANTHROPIC_API_KEY）：
-    uv run python chapters/03-subagents/subagents.py "A2A 能讓不同服務的代理互相合作嗎？"
+執行方式（在本章的 code/ 目錄下執行，需要 ANTHROPIC_API_KEY）：
+    uv run python subagents.py "A2A 能讓不同服務的代理互相合作嗎？"
 """
 
 import sys
@@ -13,8 +13,9 @@ from langchain.agents import create_agent
 from langchain.agents.structured_output import ToolStrategy
 from langchain.tools import tool
 
-from research_case.config import model_name
+from research_case.config import MODEL
 from research_case.schemas import ResearchAnswer
+from research_case.steps import show_steps
 from research_case.verifier import build_verifier_agent
 
 MAIN_PROMPT = """你是研究主管。
@@ -24,9 +25,8 @@ MAIN_PROMPT = """你是研究主管。
 4. 證據不足的主張，要在回答裡誠實說明。"""
 
 
-def build_main_agent(model=None, verifier_model=None):
-    base = model or model_name()
-    verifier = build_verifier_agent(verifier_model or base)
+def build_main_agent():
+    verifier = build_verifier_agent()
 
     @tool
     def verify_claim(claim: str) -> str:
@@ -35,19 +35,23 @@ def build_main_agent(model=None, verifier_model=None):
         return result["structured_response"].model_dump_json()
 
     return create_agent(
-        model=base,
+        model=MODEL,
         tools=[verify_claim],
         system_prompt=MAIN_PROMPT,
         response_format=ToolStrategy(ResearchAnswer),
     )
 
 
-def ask(question: str, model=None, verifier_model=None) -> ResearchAnswer:
-    agent = build_main_agent(model, verifier_model)
+def ask(question: str, show: bool = False) -> ResearchAnswer:
+    agent = build_main_agent()
     result = agent.invoke({"messages": [{"role": "user", "content": question}]})
+    if show:
+        show_steps(result["messages"])  # 印出主代理的主張、子代理的判定，以及交卷
     return result["structured_response"]
 
 
 if __name__ == "__main__":
     question = " ".join(sys.argv[1:]) or "A2A 能讓不同服務的代理互相合作嗎？"
-    print(ask(question).model_dump_json(indent=2))
+    answer = ask(question, show=True)
+    print("\n最後答案：")
+    print(answer.model_dump_json(indent=2))
