@@ -32,7 +32,7 @@ agent-harness-course/
 ├── tests/                       共用的連線測試，以及載入腳本的輔助函式
 └── chapters/
     ├── 01-single-agent/
-    │   ├── README.md、lesson.md、0-overview.md、01-agents.md   教材
+    │   ├── README.md、lesson.md   教材
     │   └── code/                                              本章的程式與連線測試
     ├── 02-workflow/
     ├── 03-subagents/
